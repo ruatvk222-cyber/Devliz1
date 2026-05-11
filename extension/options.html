@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="options.css" />
+    <title>Gmail Auto Reader — Settings</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Gmail Auto Reader</h1>
+        <p class="muted">
+          The extension activates automatically when Gmail is opened. Use this page to control
+          how it behaves and where it forwards the emails it reads.
+        </p>
+      </header>
+
+      <form id="form">
+        <fieldset>
+          <legend>Activation</legend>
+          <label class="row inline">
+            <input type="checkbox" id="enabled" />
+            <span>Auto-run when Gmail is opened</span>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Reading behaviour</legend>
+
+          <label class="row">
+            <span>Reading time per email (seconds)</span>
+            <input type="number" id="readSeconds" min="1" max="120" step="1" />
+          </label>
+
+          <label class="row">
+            <span>Max emails per run</span>
+            <input type="number" id="maxEmails" min="1" max="500" step="1" />
+          </label>
+
+          <label class="row inline">
+            <input type="checkbox" id="scrollWithinEmail" />
+            <span>Scroll through the body of each email while reading</span>
+          </label>
+
+          <label class="row inline">
+            <input type="checkbox" id="scrollList" />
+            <span>Scroll the inbox list to surface more unread emails</span>
+          </label>
+
+          <label class="row inline">
+            <input type="checkbox" id="humanLike" />
+            <span>Add human-like delays between actions</span>
+          </label>
+
+          <label class="row inline">
+            <input type="checkbox" id="notifyOnComplete" />
+            <span>Show a desktop notification when a run finishes</span>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Webhook / API</legend>
+          <label class="row">
+            <span>Webhook URL (POST)</span>
+            <input
+              type="url"
+              id="webhookUrl"
+              placeholder="https://example.com/api/inbox"
+              autocomplete="off"
+            />
+          </label>
+          <label class="row column">
+            <span>Custom headers (one per line, <code>Key: Value</code>)</span>
+            <textarea id="webhookHeaders" rows="4" placeholder="Authorization: Bearer ..."></textarea>
+          </label>
+          <div class="row inline">
+            <button type="button" id="btn-test">Send test webhook</button>
+            <span id="test-result" class="muted"></span>
+          </div>
+        </fieldset>
+
+        <div class="row inline submit-row">
+          <button type="submit" class="primary">Save</button>
+          <button type="button" id="btn-reset">Reset to defaults</button>
+          <span id="save-result" class="muted"></span>
+        </div>
+      </form>
+
+      <section class="docs">
+        <h2>How the connection works</h2>
+        <p>
+          Every time the extension finishes &ldquo;reading&rdquo; an email it sends a
+          <code>POST</code> request to the URL above with a JSON body shaped like:
+        </p>
+        <pre><code>{
+  "source": "gmail-auto-reader",
+  "sentAt": "2025-01-01T00:00:00.000Z",
+  "event": "email-read",
+  "email": {
+    "subject": "...",
+    "from": "sender@example.com",
+    "snippet": "...",
+    "receivedAt": "...",
+    "body": "first 4 KB of the message body"
+  }
+}</code></pre>
+        <p>
+          At the end of each run the extension also sends an <code>event: "run-summary"</code>
+          payload with the total count and elapsed time.
+        </p>
+        <p>
+          A local test receiver is included in the <code>test-server/</code> folder of this repo;
+          run <code>node test-server/server.js</code> and point the webhook URL at
+          <code>http://127.0.0.1:8787/inbox</code> to verify the connection end-to-end.
+        </p>
+      </section>
+    </main>
+
+    <script src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "gmail-auto-reader-test-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zero-dependency local webhook receiver for verifying the Gmail Auto Reader extension end-to-end.",
+  "main": "server.js",
+  "bin": {
+    "gar-test-server": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
