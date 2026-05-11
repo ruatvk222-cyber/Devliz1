@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+.env
+*.log
+test-server/received.log
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Build artifacts (none today, but reserved)
+dist/
+build/

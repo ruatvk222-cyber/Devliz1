@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="popup.css" />
+    <title>Gmail Auto Reader</title>
+  </head>
+  <body>
+    <header>
+      <h1>Gmail Auto Reader</h1>
+      <span class="version" id="version"></span>
+    </header>
+
+    <section class="status" aria-live="polite">
+      <div class="status-row">
+        <span class="status-label">Status</span>
+        <span class="status-value" id="status-text">Idle</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Processed</span>
+        <span class="status-value" id="status-processed">0</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Webhook</span>
+        <span class="status-value" id="status-webhook">—</span>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="btn-start" type="button" class="primary">Start now</button>
+      <button id="btn-stop" type="button">Stop</button>
+    </section>
+
+    <section class="actions secondary">
+      <button id="btn-options" type="button" class="ghost">Open settings</button>
+      <button id="btn-test" type="button" class="ghost">Send test webhook</button>
+    </section>
+
+    <footer id="last-result" class="footer"></footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+/* Floating status overlay shown by the Gmail Auto Reader content script. */
+
+#gar-overlay {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(20, 22, 32, 0.94);
+  color: #f7f8fa;
+  font: 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+}
+
+#gar-overlay[data-tone="ok"] {
+  background: rgba(22, 95, 60, 0.95);
+}
+
+#gar-overlay[data-tone="warn"] {
+  background: rgba(122, 78, 18, 0.95);
+}
+
+#gar-overlay[data-tone="error"] {
+  background: rgba(125, 30, 30, 0.95);
+}
+
+#gar-overlay .gar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#gar-overlay .gar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6ddf9c;
+  box-shadow: 0 0 0 0 rgba(109, 223, 156, 0.55);
+  animation: gar-pulse 1.6s ease-out infinite;
+}
+
+#gar-overlay[data-tone="warn"] .gar-dot {
+  background: #f5c66e;
+}
+
+#gar-overlay[data-tone="error"] .gar-dot {
+  background: #f08079;
+}
+
+#gar-overlay .gar-actions button {
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+#gar-overlay .gar-actions button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+@keyframes gar-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(109, 223, 156, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(109, 223, 156, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(109, 223, 156, 0);
+  }
+}
