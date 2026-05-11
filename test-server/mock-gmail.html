@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Inbox (1,234) — mock@example.com — Gmail</title>
+    <style>
+      body { margin: 0; font: 13px/1.4 Arial, sans-serif; color: #202124; background: #f6f8fc; }
+      header { background: #fff; border-bottom: 1px solid #dadce0; padding: 12px 16px; font-size: 18px; }
+      [role="main"] { background: #fff; min-height: calc(100vh - 60px); overflow: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      tr.zA { border-bottom: 1px solid #f1f3f4; cursor: pointer; }
+      tr.zA:hover { background: #f6f8fa; }
+      tr.zA.zE { font-weight: bold; background: #f8fbff; }
+      tr.zA.yO { font-weight: normal; }
+      tr.zA td { padding: 10px 16px; }
+      .yW { width: 220px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .y2 { color: #5f6368; font-weight: normal; }
+      .xY { width: 120px; text-align: right; color: #5f6368; }
+      .conversation { padding: 24px 32px; display: none; }
+      .conversation.open { display: block; }
+      h2.hP { font-size: 22px; margin: 8px 0 18px; }
+      .gD { color: #1a73e8; font-weight: 600; }
+      .g3 { color: #5f6368; margin-left: 12px; font-size: 12px; }
+      .ii.gt { margin-top: 24px; max-height: 80vh; overflow-y: auto; }
+      .ii.gt .a3s { line-height: 1.6; }
+      .back { display: inline-block; margin-bottom: 12px; color: #1a73e8; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <header>Mock Gmail (test harness)</header>
+    <div role="main">
+      <div id="inbox-pane">
+        <table role="grid">
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div id="conversation-pane" class="conversation">
+        <span class="back" id="back-btn">← Back to inbox</span>
+        <h2 class="hP" id="conv-subject"></h2>
+        <div><span class="gD" id="conv-from" email=""></span><span class="g3" id="conv-time" title=""></span></div>
+        <div class="ii gt"><div class="a3s" id="conv-body"></div></div>
+      </div>
+    </div>
+
+    <script>
+      // Fixture: 4 unread + 1 already-read message.
+      const FIXTURE = [
+        { unread: true,  subject: "Welcome to the team", from: "alice@example.com",
+          snippet: "Great to have you onboard, looking forward to working together.",
+          received: "Sat, May 11, 2026 at 9:14 PM",
+          body: "Hi! Great to have you onboard. Here is the welcome packet with everything you need to know about the company onboarding process, our slack channels, where to find HR forms, and how to set up your dev environment. Let me know if you have any questions! ".repeat(15) },
+        { unread: true,  subject: "Your invoice is ready", from: "billing@example.com",
+          snippet: "Invoice #4521 is now available for download from your account.",
+          received: "Sat, May 11, 2026 at 7:02 PM",
+          body: "Hi, your invoice #4521 for the month of May is now available. Total: $129.00. Payment is due within 30 days. ".repeat(10) },
+        { unread: true,  subject: "Action required: verify your address", from: "noreply@example.com",
+          snippet: "Click the link below to confirm your new shipping address.",
+          received: "Sat, May 11, 2026 at 5:45 PM",
+          body: "We noticed you updated your shipping address. To make sure your future orders arrive at the right place, please click the link below within 24 hours. ".repeat(8) },
+        { unread: true,  subject: "GitHub: new pull request review requested", from: "noreply@github.com",
+          snippet: "alice requested your review on PR #1234 in acme/widgets.",
+          received: "Sat, May 11, 2026 at 3:22 PM",
+          body: "A pull request has been opened that requests your review. The PR description summarizes the changes and the test plan. ".repeat(6) },
+        { unread: false, subject: "Newsletter — this week", from: "news@example.com",
+          snippet: "What we shipped this week and the roadmap for next week.",
+          received: "Fri, May 10, 2026 at 11:00 AM",
+          body: "Weekly newsletter content goes here. ".repeat(20) },
+      ];
+
+      const inboxPane = document.getElementById("inbox-pane");
+      const convPane = document.getElementById("conversation-pane");
+      const tbody = document.getElementById("rows");
+
+      function render() {
+        tbody.innerHTML = "";
+        FIXTURE.forEach((m, i) => {
+          const tr = document.createElement("tr");
+          tr.className = "zA " + (m.unread ? "zE" : "yO");
+          tr.dataset.idx = String(i);
+          tr.innerHTML = `
+            <td class="yW"><span class="zF" email="${m.from}">${m.from}</span></td>
+            <td><span class="bog">${m.subject}</span> <span class="y2"> — ${m.snippet}</span></td>
+            <td class="xY"><span title="${m.received}">${m.received.split(",")[1] || m.received}</span></td>
+          `;
+          tr.addEventListener("click", () => openConv(i));
+          tbody.appendChild(tr);
+        });
+      }
+
+      function openConv(i) {
+        const m = FIXTURE[i];
+        if (!m) return;
+        // Mark the row as read once opened (mirrors Gmail behaviour for the
+        // observer to confirm we move past it instead of looping).
+        FIXTURE[i].unread = false;
+        document.getElementById("conv-subject").textContent = m.subject;
+        const from = document.getElementById("conv-from");
+        from.textContent = m.from;
+        from.setAttribute("email", m.from);
+        const time = document.getElementById("conv-time");
+        time.textContent = m.received;
+        time.setAttribute("title", m.received);
+        document.getElementById("conv-body").textContent = m.body;
+        inboxPane.style.display = "none";
+        convPane.classList.add("open");
+        // Reflect the open conversation in the URL hash, like Gmail does.
+        if (location.hash !== `#inbox/${i}`) {
+          location.hash = `#inbox/${i}`;
+        }
+      }
+
+      function showInbox() {
+        convPane.classList.remove("open");
+        inboxPane.style.display = "";
+        render();
+        if (!location.hash.startsWith("#inbox") || location.hash === "#inbox/" + (convPane.dataset.idx || "")) {
+          location.hash = "#inbox";
+        }
+      }
+
+      document.getElementById("back-btn").addEventListener("click", showInbox);
+      window.addEventListener("hashchange", () => {
+        if (location.hash === "#inbox" || location.hash === "") {
+          showInbox();
+        }
+      });
+
+      // Initial render
+      if (!location.hash) location.hash = "#inbox";
+      render();
+    </script>
+  </body>
+</html>

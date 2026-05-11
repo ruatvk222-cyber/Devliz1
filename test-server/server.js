@@ -17,6 +17,8 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const MOCK_GMAIL_PATH = path.join(__dirname, "mock-gmail.html");
+
 const args = process.argv.slice(2);
 const portArg = args.indexOf("--port");
 const PORT = portArg >= 0 ? Number(args[portArg + 1]) : Number(process.env.PORT || 8787);
@@ -47,6 +49,18 @@ const server = http.createServer((req, res) => {
   if (req.method === "GET" && req.url === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ ok: true, received: counter }));
+    return;
+  }
+
+  if (req.method === "GET" && (req.url === "/mock-gmail" || req.url.startsWith("/mock-gmail?"))) {
+    try {
+      const html = fs.readFileSync(MOCK_GMAIL_PATH, "utf8");
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(html);
+    } catch (err) {
+      res.writeHead(500, { "Content-Type": "text/plain" });
+      res.end("mock-gmail.html missing: " + err.message);
+    }
     return;
   }
 
